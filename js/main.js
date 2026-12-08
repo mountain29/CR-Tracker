@@ -1,3 +1,95 @@
+const attachEvoAndHeroInfoFn =
+  typeof window !== "undefined" && typeof window.attachEvoAndHeroInfo === "function"
+    ? window.attachEvoAndHeroInfo
+    : null;
+const renderEvoHeroBadgeFn =
+  typeof window !== "undefined" && typeof window.renderEvoHeroBadge === "function"
+    ? window.renderEvoHeroBadge
+    : null;
+const renderEvoHeroSummaryStripFn =
+  typeof window !== "undefined" && typeof window.renderEvoHeroSummaryStrip === "function"
+    ? window.renderEvoHeroSummaryStrip
+    : null;
+
+function enrichAndRenderEvoHero() {
+  if (!appState.hasData || !Array.isArray(appState.processedCards)) return;
+
+  const attachFn = attachEvoAndHeroInfoFn || window.attachEvoAndHeroInfo;
+  const badgeFn = renderEvoHeroBadgeFn || window.renderEvoHeroBadge;
+  const stripFn = renderEvoHeroSummaryStripFn || window.renderEvoHeroSummaryStrip;
+
+  const rawSourceCards = Array.isArray(appState.playerData?.cards)
+    ? appState.playerData.cards
+    : [];
+  const rawById = new Map();
+  const rawByName = new Map();
+  rawSourceCards.forEach((rc) => {
+    if (rc && rc.id != null) rawById.set(String(rc.id), rc);
+    if (rc && rc.name) rawByName.set(String(rc.name).trim().toLowerCase(), rc);
+  });
+
+  if (typeof attachFn === "function") {
+    const existingKeys = new Set(
+      appState.processedCards.map((c) => `${String(c.id)}::${String(c.name || "").trim().toLowerCase()}`)
+    );
+
+    const enrichedCards = appState.processedCards.map((card) => {
+      const matchedRaw =
+        rawById.get(String(card.id)) ||
+        rawByName.get(String(card.name || "").trim().toLowerCase()) ||
+        card;
+      return attachFn(card, matchedRaw);
+    });
+
+    // Nếu API/JSON có trả về thẻ Hero riêng lẻ mà chưa có trong appState.processedCards thì bổ sung vào
+    rawSourceCards.forEach((rc) => {
+      const rcName = String(rc?.name || "").trim();
+      const isHeroRaw =
+        Boolean(window.HERO_CATALOG && window.HERO_CATALOG[rcName]) || /^hero\s+/i.test(rcName);
+      if (!isHeroRaw) return;
+      const key = `${String(rc.id || rcName)}::${rcName.toLowerCase()}`;
+      if (!existingKeys.has(key)) {
+        existingKeys.add(key);
+        enrichedCards.push(
+          attachFn(
+            {
+              id: rc.id || rcName,
+              name: rcName,
+              rarity: String(rc.rarity || "champion").toLowerCase(),
+              unlocked: Number(rc.level || 0) > 0 || Number(rc.count || 0) > 0,
+              trueLevel: Number(rc.level || 0),
+              count: Number(rc.count || 0),
+              missingCards: 0,
+              excessCards: 0,
+              goldNeeded: 0,
+              progressPercent: 0,
+              status: Number(rc.level || 0) > 0 ? "missing" : "locked"
+            },
+            rc
+          )
+        );
+      }
+    });
+
+    appState.processedCards = enrichedCards;
+  }
+
+  const summaryContainer = document.getElementById("evoHeroSummary");
+  if (summaryContainer && typeof stripFn === "function") {
+    stripFn(summaryContainer, appState.processedCards, currentLang);
+  }
+
+  if (typeof badgeFn === "function") {
+    document.querySelectorAll("[data-evo-hero-card-id]").forEach((el) => {
+      const cardId = el.getAttribute("data-evo-hero-card-id");
+      const targetCard = appState.processedCards.find((c) => String(c.id) === String(cardId));
+      if (targetCard) {
+        el.innerHTML = badgeFn(targetCard, currentLang);
+      }
+    });
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('cr_max16_theme');
   if (savedTheme === 'light') {
@@ -18,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentLang = currentLang === 'vi' ? 'en' : 'vi';
     localStorage.setItem('cr_max16_lang', currentLang);
     applyLanguageToStaticUI();
+    enrichAndRenderEvoHero();
   });
 
   const tabApiMode = document.getElementById('tabApiMode');
@@ -46,12 +139,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnClearResults').addEventListener('click', () => {
     clearPlayerData();
+    const summaryContainer = document.getElementById("evoHeroSummary");
+    if (summaryContainer) summaryContainer.innerHTML = "";
   });
 
-  document.getElementById('apiSearchForm').addEventListener('submit', (e) => {
+  document.getElementById('apiSearchForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const tag = document.getElementById('playerTagInput').value;
-    fetchPlayerFromApi(tag);
+    await fetchPlayerFromApi(tag);
+    enrichAndRenderEvoHero();
   });
 
   document.getElementById('btnParseJson').addEventListener('click', () => {
@@ -63,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const parsed = JSON.parse(rawText);
       processPlayerPayload(parsed);
+      enrichAndRenderEvoHero();
       showToast(t('toastParsedJson'), 'success');
     } catch (err) {
       showToast(t('toastInvalidJson'), 'error');
@@ -72,20 +169,26 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('cardSearchInput').addEventListener('input', (e) => {
     appState.filters.search = e.target.value;
     renderCardsTable();
+    enrichAndRenderEvoHero();
   });
 
   document.getElementById('statusFilterSelect').addEventListener('change', (e) => {
     appState.filters.status = e.target.value;
     renderCardsTable();
+    enrichAndRenderEvoHero();
   });
 
   document.getElementById('sortSelect').addEventListener('change', (e) => {
     appState.filters.sort = e.target.value;
     renderCardsTable();
+    enrichAndRenderEvoHero();
   });
 
   document.querySelectorAll('.rarity-pill').forEach(btn => {
-    btn.addEventListener('click', () => setRarityFilter(btn.dataset.rarity));
+    btn.addEventListener('click', () => {
+      setRarityFilter(btn.dataset.rarity);
+      enrichAndRenderEvoHero();
+    });
   });
 
   document.getElementById('btnCopySummary').addEventListener('click', () => {
@@ -108,4 +211,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   applyLanguageToStaticUI();
   setActiveSourceTab('api');
+  enrichAndRenderEvoHero();
 });
