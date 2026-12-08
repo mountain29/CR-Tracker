@@ -368,7 +368,7 @@ function renderCardsTable() {
     } else if (card.status === 'ready') {
       missingCellHtml = `<span class="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">${t('cardReady')}</span>`;
     } else {
-      missingCellHtml = `<span class="font-mono text-xs sm:text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">-${fmtNum(card.missingCards)}</span>`;
+      missingCellHtml = `<span class="font-mono text-xs sm:text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">-${fmtNum(Math.abs(Number(card.missingCards) || 0))}</span>`;
     }
 
     return `
