@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CR // Lv.16 Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-surface-light text-zinc-900 dark:bg-surface-dark dark:text-zinc-100 min-h-screen transition-colors duration-200 selection:bg-zinc-900 selection:text-white dark:selection:bg-zinc-100 dark:selection:text-zinc-900">
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <header class="border-b border-zinc-200/80 dark:border-white/[0.08] bg-white/80 dark:bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center font-mono font-bold text-xs tracking-tighter flex-shrink-0">
+          16
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-semibold tracking-tight truncate">CR // Lv.16 Tracker</h1>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-zinc-100 dark:bg-zinc-800/90 text-zinc-600 dark:text-zinc-400">
+              MAX 16
+            </span>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+            Tính toán thẻ bài &amp; Gold còn thiếu để nâng cấp tối đa
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="btnLangToggle" type="button" aria-label="Switch language"
+          class="px-2.5 h-9 rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-surface-cardDark hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition flex items-center justify-center font-mono text-xs font-semibold text-zinc-700 dark:text-zinc-200">
+          VI
+        </button>
+        <button id="btnThemeToggle" type="button" aria-label="Toggle theme"
+          class="w-9 h-9 rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-surface-cardDark hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition flex items-center justify-center text-zinc-600 dark:text-zinc-400">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <section class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-surface-cardDark border border-zinc-200/80 dark:border-white/[0.08] self-start">
+          <button id="tabApiMode" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-sm transition">
+            Player Tag
+          </button>
+          <button id="tabJsonMode" type="button" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition">
+            JSON
+          </button>
+        </div>
+      </div>
+
+      <div id="apiSearchWrapper">
+        <form id="apiSearchForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-surface-cardDark border border-zinc-200/90 dark:border-white/[0.08] focus-within:border-zinc-900 dark:focus-within:border-zinc-500 transition">
+          <div class="flex items-center flex-1 px-3 py-1.5">
+            <span class="font-mono text-sm font-semibold text-zinc-400 select-none mr-1.5">#</span>
+            <input id="playerTagInput" type="text" autocomplete="off" spellcheck="false"
+              placeholder="Nhập Player Tag (ví dụ: 2PP hoặc 9G28882Q)..."
+              class="w-full bg-transparent font-mono text-sm uppercase tracking-wider text-zinc-900 dark:text-zinc-100 placeholder:normal-case placeholder:tracking-normal placeholder:font-sans placeholder:text-zinc-400 focus:outline-none" />
+          </div>
+
+          <div class="flex items-center gap-1.5 pr-0.5">
+            <button id="btnFetchPlayer" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white transition flex items-center justify-center gap-2 whitespace-nowrap flex-1 sm:flex-initial">
+              <span id="btnFetchText">Tra cứu</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div id="jsonManualPanel" class="hidden rounded-2xl bg-white dark:bg-surface-cardDark border border-zinc-200 dark:border-white/[0.08] p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="lblJsonHint" class="text-xs text-zinc-500 dark:text-zinc-400">
+            Dán JSON từ <code class="font-mono text-zinc-800 dark:text-zinc-200">GET /v1/players/%23TAG</code> hoặc mảng <code class="font-mono text-zinc-800 dark:text-zinc-200">cards</code>
+          </span>
+        </div>
+        <textarea id="manualJsonTextarea" rows="4" placeholder='{"tag": "#2PP", "name": "Player", "cards": [ ... ]}'
+          class="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-white/[0.08] font-mono text-xs focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500"></textarea>
+        <div class="flex justify-end">
+          <button id="btnParseJson" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-white transition">
+            Phân tích JSON
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="emptyStateSection" class="rounded-2xl border border-dashed border-zinc-200 dark:border-white/[0.1] bg-white/50 dark:bg-surface-cardDark/40 py-16 px-6 text-center space-y-4">
+      <div class="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/[0.08] mx-auto flex items-center justify-center text-zinc-500 dark:text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <div class="max-w-md mx-auto space-y-1.5">
+        <h2 id="emptyStateTitle" class="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Chưa có dữ liệu người chơi
+        </h2>
+        <p id="emptyStateDesc" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          Nhập Player Tag phía trên và bấm Tra cứu để xem tổng số thẻ Common, Rare, Epic, Legendary, Champion và Gold còn thiếu để nâng cấp tối đa lên Level 16.
+        </p>
+      </div>
+    </section>
+
+    <section id="resultsSection" class="hidden space-y-6">
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-1">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/[0.08] flex flex-col items-center justify-center flex-shrink-0">
+            <span class="text-[9px] uppercase tracking-wider text-zinc-400 leading-none">Lv</span>
+            <span id="playerKingLevel" class="text-sm font-mono font-bold leading-tight">65</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="playerName" class="text-lg font-semibold tracking-tight">—</h2>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 font-mono">
+              <span id="playerTagDisplay">#—</span>
+              <span>•</span>
+              <span id="playerClan" class="font-sans">—</span>
+              <span>•</span>
+              <span id="playerTrophies">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">
+            <span id="lblMaxedCardsPrefix">Thẻ đã Max:</span> <strong id="playerMaxedCardsCount" class="font-mono text-zinc-900 dark:text-zinc-100">0 / 0</strong>
+          </span>
+          <span class="text-zinc-300 dark:text-zinc-700">|</span>
+          <button id="btnCopySummary" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-surface-cardDark border border-zinc-200 dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span id="lblCopySummary">Sao chép tóm tắt</span>
+          </button>
+          <button id="btnClearResults" type="button" title="Xóa kết quả" class="p-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-surface-cardDark text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-surface-cardDark border border-zinc-200/90 dark:border-white/[0.08] overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-200/80 dark:divide-white/[0.08]">
+          <div class="p-5 sm:p-6">
+            <div id="lblMetricCardsTitle" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tổng thẻ còn thiếu</div>
+            <div class="mt-2 flex items-baseline gap-2.5">
+              <span id="totalCardsNeededAll" class="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums">0</span>
+              <span id="lblMetricCardsUnit" class="text-xs text-zinc-400 dark:text-zinc-500 font-mono">bản sao</span>
+            </div>
+            <div id="excessCardsSubtext" class="mt-1.5 text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
+              +0 thẻ dư (Crystals)
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6">
+            <div id="lblMetricGoldTitle" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tổng Gold cần nâng</div>
+            <div class="mt-2 flex items-baseline gap-2.5">
+              <span id="totalGoldNeeded" class="text-2xl sm:text-3xl font-mono font-semibold tracking-tight tabular-nums">0</span>
+              <span class="text-xs text-amber-500/90 font-mono">Gold</span>
+            </div>
+            <div id="lblMetricGoldSub" class="mt-1.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+              Chi phí nâng toàn bộ lên Lv.16
+            </div>
+          </div>
+
+          <div class="p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span id="lblMetricProgressTitle" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tiến độ hoàn thiện</span>
+                <span id="overallPercentText" class="text-sm font-mono font-semibold tabular-nums">0%</span>
+              </div>
+              <div class="mt-3 w-full h-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                <div id="overallProgressBar" class="h-full bg-zinc-900 dark:bg-zinc-100 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div id="lblMetricProgressSub" class="mt-2.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+              Tính trên tổng giá trị bản sao yêu cầu
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="lblRaritySectionTitle" class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Phân bổ theo độ hiếm
+          </h3>
+          <span id="lblRarityClickHint" class="text-[11px] text-zinc-400 dark:text-zinc-500">Bấm vào thẻ để lọc nhanh</span>
+        </div>
+
+        <div id="raritySummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        </div>
+      </div>
+
+      <section class="space-y-4 pt-2">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div id="rarityFilterPills" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            <button data-rarity="all" id="pillAllRarity" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition whitespace-nowrap">
+              Tất cả
+            </button>
+            <button data-rarity="common" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#94a3b8]"></span>Common
+            </button>
+            <button data-rarity="rare" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#f97316]"></span>Rare
+            </button>
+            <button data-rarity="epic" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#a855f7]"></span>Epic
+            </button>
+            <button data-rarity="legendary" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>Legendary
+            </button>
+            <button data-rarity="champion" class="rarity-pill px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition flex items-center gap-1.5 whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#eab308]"></span>Champion
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-initial">
+              <input id="cardSearchInput" type="text" placeholder="Tìm thẻ bài..."
+                class="w-full sm:w-48 pl-8 pr-3 py-1.5 rounded-lg bg-white dark:bg-surface-cardDark border border-zinc-200 dark:border-white/[0.08] text-xs placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500" />
+              <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </div>
+
+            <select id="statusFilterSelect" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface-cardDark border border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-700 dark:text-zinc-300 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500">
+              <option value="unmaxed">Chưa Max</option>
+              <option value="all">Tất cả trạng thái</option>
+              <option value="missing">Còn thiếu thẻ</option>
+              <option value="ready">Đủ thẻ (Chờ Gold)</option>
+              <option value="maxed">Đã Max Lv.16</option>
+              <option value="locked">Chưa mở khóa</option>
+            </select>
+
+            <select id="sortSelect" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-surface-cardDark border border-zinc-200 dark:border-white/[0.08] text-xs text-zinc-700 dark:text-zinc-300 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-500">
+              <option value="missingDesc">Thiếu nhiều nhất</option>
+              <option value="missingAsc">Gần đủ nhất</option>
+              <option value="levelDesc">Cấp cao → thấp</option>
+              <option value="levelAsc">Cấp thấp → cao</option>
+              <option value="rarity">Độ hiếm</option>
+              <option value="name">Tên A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-surface-cardDark border border-zinc-200/90 dark:border-white/[0.08] overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-zinc-200/80 dark:border-white/[0.08] text-[11px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500 bg-zinc-50/50 dark:bg-zinc-900/40">
+                  <th class="py-3 px-4"><span id="thCard">Thẻ bài</span> <span id="filteredCountBadge" class="ml-1 font-mono text-zinc-500">(0)</span></th>
+                  <th id="thRarity" class="py-3 px-4 hidden sm:table-cell">Độ hiếm</th>
+                  <th id="thLevel" class="py-3 px-4">Cấp độ</th>
+                  <th id="thOwned" class="py-3 px-4 text-right hidden md:table-cell">Kho hiện có</th>
+                  <th id="thMissing" class="py-3 px-4 text-right">Còn thiếu</th>
+                  <th id="thGold" class="py-3 px-4 text-right hidden lg:table-cell">Gold nâng</th>
+                  <th id="thProgress" class="py-3 px-4 w-36 hidden sm:table-cell">Tiến độ</th>
+                </tr>
+              </thead>
+              <tbody id="cardsTableBody" class="divide-y divide-zinc-100 dark:divide-white/[0.05] text-sm">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
