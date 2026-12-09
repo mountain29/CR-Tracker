@@ -184,8 +184,8 @@ const ALL_GAME_CARDS = [
   { id: 26000055, name: "Mega Knight", rarity: "legendary", elixir: 7 },
   { id: 26000062, name: "Magic Archer", rarity: "legendary", elixir: 4 },
   { id: 26000063, name: "Night Witch", rarity: "legendary", elixir: 4 },
-  { id: 26000082, name: "Mother Witch", rarity: "legendary", elixir: 4 },
-  { id: 26000086, name: "Fisherman", rarity: "legendary", elixir: 3 },
+  { id: 26000083, name: "Mother Witch", rarity: "legendary", elixir: 4 },
+  { id: 26000061, name: "Fisherman", rarity: "legendary", elixir: 3 },
   { id: 26000087, name: "Phoenix", rarity: "legendary", elixir: 4 },
   { id: 26000093, name: "Goblin Machine", rarity: "legendary", elixir: 5 },
   { id: 26000098, name: "Spirit Empress", rarity: "legendary", elixir: 6 },
@@ -193,10 +193,10 @@ const ALL_GAME_CARDS = [
   { id: 28000011, name: "The Log", rarity: "legendary", elixir: 2 },
 
   { id: 26000065, name: "Mighty Miner", rarity: "champion", elixir: 4 },
-  { id: 26000072, name: "Skeleton King", rarity: "champion", elixir: 4 },
+  { id: 26000069, name: "Skeleton King", rarity: "champion", elixir: 4 },
   { id: 26000074, name: "Golden Knight", rarity: "champion", elixir: 4 },
-  { id: 26000077, name: "Archer Queen", rarity: "champion", elixir: 5 },
-  { id: 26000088, name: "Monk", rarity: "champion", elixir: 5 },
+  { id: 26000072, name: "Archer Queen", rarity: "champion", elixir: 5 },
+  { id: 26000077, name: "Monk", rarity: "champion", elixir: 5 },
   { id: 26000091, name: "Little Prince", rarity: "champion", elixir: 3 },
   { id: 26000099, name: "Goblinstein", rarity: "champion", elixir: 5 }
 ];

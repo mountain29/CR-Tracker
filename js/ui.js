@@ -121,31 +121,65 @@ function processPlayerPayload(data) {
     throw new Error('Missing cards array');
   }
 
+  const normalizeKey = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const playerCardMap = new Map();
 
   rawCards.forEach(c => {
     if (c.id) playerCardMap.set(Number(c.id), c);
-    if (c.name) playerCardMap.set(c.name.toLowerCase().trim(), c);
+    if (c.name) {
+      playerCardMap.set(c.name.toLowerCase().trim(), c);
+      playerCardMap.set(normalizeKey(c.name), c);
+    }
   });
 
-  const processed = [];
+  const rawProcessed = [];
   const matchedRawIds = new Set();
+  const matchedRawNames = new Set();
 
   ALL_GAME_CARDS.forEach(catalogCard => {
-    const found = playerCardMap.get(catalogCard.id) || playerCardMap.get(catalogCard.name.toLowerCase());
+    const catalogNormName = catalogCard.name.toLowerCase().trim();
+    const catalogStrictKey = normalizeKey(catalogCard.name);
+    const found =
+      playerCardMap.get(Number(catalogCard.id)) ||
+      playerCardMap.get(catalogNormName) ||
+      playerCardMap.get(catalogStrictKey);
+
     if (found) {
       if (found.id) matchedRawIds.add(Number(found.id));
-      if (found.name) matchedRawIds.add(found.name.toLowerCase().trim());
+      if (found.name) {
+        matchedRawNames.add(found.name.toLowerCase().trim());
+        matchedRawNames.add(normalizeKey(found.name));
+      }
     }
-    processed.push(calculateCardRequirement(found || null, catalogCard));
+    if (catalogCard.id) matchedRawIds.add(Number(catalogCard.id));
+    matchedRawNames.add(catalogNormName);
+    matchedRawNames.add(catalogStrictKey);
+
+    rawProcessed.push(calculateCardRequirement(found || null, catalogCard));
   });
 
   rawCards.forEach(rawCard => {
+    const normName = rawCard.name ? rawCard.name.toLowerCase().trim() : '';
+    const strictKey = normalizeKey(rawCard.name);
     const byId = rawCard.id && matchedRawIds.has(Number(rawCard.id));
-    const byName = rawCard.name && matchedRawIds.has(rawCard.name.toLowerCase().trim());
+    const byName = (normName && matchedRawNames.has(normName)) || (strictKey && matchedRawNames.has(strictKey));
+
     if (!byId && !byName) {
-      processed.push(calculateCardRequirement(rawCard, null));
+      if (rawCard.id) matchedRawIds.add(Number(rawCard.id));
+      if (normName) matchedRawNames.add(normName);
+      if (strictKey) matchedRawNames.add(strictKey);
+      rawProcessed.push(calculateCardRequirement(rawCard, null));
     }
+  });
+
+  // Chốt chặn cuối cùng: loại bỏ mọi thẻ trùng lặp trước khi tính tổng & render
+  const seenFinalKeys = new Set();
+  const processed = [];
+  rawProcessed.forEach(card => {
+    const finalKey = normalizeKey(card.name) || String(card.id);
+    if (seenFinalKeys.has(finalKey)) return;
+    seenFinalKeys.add(finalKey);
+    processed.push(card);
   });
 
   const rarityStats = {};

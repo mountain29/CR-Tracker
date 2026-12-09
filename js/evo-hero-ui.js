@@ -79,7 +79,7 @@ function summarizeEvoAndHero(cards = []) {
   const evoList = Array.isArray(window.EVOLUTION_LIST) ? window.EVOLUTION_LIST : [];
   const heroList = Array.isArray(window.HERO_CARDS) ? window.HERO_CARDS : [];
   const shardsPerCard = Number(window.EVO_SHARDS_PER_CARD || 6);
-  const heroShardsPerCard = Number(window.HERO_SHARDS_PER_CARD || 6);
+  const heroShardsPerCard = Number(window.HERO_SHARDS_PER_CARD || 200);
 
   const cardByName = new Map();
   cards.forEach(c => {
